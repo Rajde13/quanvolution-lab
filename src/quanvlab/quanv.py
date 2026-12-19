@@ -80,12 +80,16 @@ def extract_features(
     images: Tensor,
     specs: list[CircuitSpec],
     batch_size: int = 2048,
-    device: str | torch.device | None = None,
+    device: str = "cpu",
 ) -> Tensor:
-    """Fixed-circuit features for a whole dataset, in batches: ``[N, 28, 28]`` -> ``[N, 4F, 14, 14]``."""
-    device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    layer = Quanvolution(specs).to(device)
+    """Fixed-circuit features for a whole dataset, in batches: ``[N, 28, 28]`` -> ``[N, 4F, 14, 14]``.
+
+    CPU by default. A GPU is used only when asked for explicitly (``device="cuda"``), which only the
+    Colab notebook does; the local machine's GPU is never selected automatically.
+    """
+    dev = torch.device(device)
+    layer = Quanvolution(specs).to(dev)
     out = []
     for i in range(0, images.shape[0], batch_size):
-        out.append(layer(images[i : i + batch_size].to(device, torch.float32)).cpu())
+        out.append(layer(images[i : i + batch_size].to(dev, torch.float32)).cpu())
     return torch.cat(out)

@@ -7,6 +7,9 @@ with an interactive site where you can inspect a quantum filter, draw digits and
 
 ## Development setup (Windows)
 
+Everything runs on the CPU by design; PyTorch is installed from the CPU-only wheel index. The 4-qubit circuits
+collapse into one 16×16 matrix multiply, so quantum features for all 60,000 MNIST images take about a second.
+
 The project lives in a OneDrive folder, so the large Python environment and the data caches are kept outside it.
 In each new terminal:
 

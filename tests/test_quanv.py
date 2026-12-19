@@ -44,6 +44,6 @@ def test_trainable_layer_learns_and_exports():
 def test_extract_features_batches_consistently():
     specs = [random_spec(0, 1, "ring")]
     imgs = torch.rand(10, 28, 28)
-    a = extract_features(imgs, specs, batch_size=3, device="cpu")
+    a = extract_features(imgs, specs, batch_size=3)
     b = Quanvolution(specs)(imgs)
     torch.testing.assert_close(a, b)
