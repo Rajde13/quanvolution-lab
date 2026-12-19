@@ -1,0 +1,4 @@
+# Keep LF line endings in the repo and working copy (CI and Docker run on Linux)
+* text=auto eol=lf
+*.png binary
+*.onnx binary

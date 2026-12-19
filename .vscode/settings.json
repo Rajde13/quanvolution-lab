@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "${userHome}/.venvs/quanvlab/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": ["tests"],
+  "terminal.integrated.env.windows": {
+    "UV_PROJECT_ENVIRONMENT": "${env:USERPROFILE}\\.venvs\\quanvlab",
+    "QUANVLAB_DATA": "${env:USERPROFILE}\\.cache\\quanvlab"
+  }
+}

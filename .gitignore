@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / web
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+# Data, caches and run outputs (kept outside OneDrive by default, see README)
+data/
+runs/
+*.npy
+*.pt
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
