@@ -1,0 +1,42 @@
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: var(--space-6) var(--space-16);
+}
+
+.wide {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.text h2 {
+  font-size: var(--text-xl);
+}
+
+.maps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.maps > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+@media (max-width: 899px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

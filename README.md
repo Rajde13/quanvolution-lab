@@ -48,6 +48,7 @@ proxies in front of it, used for the per-visitor rate limits).
 uv run python -m quanvlab.runner run tune e1 e2 e3 e4 e5 --quick   # whole pipeline on tiny grids, ~1.5 min
 uv run python -m quanvlab.runner status                            # progress of the full grids (965 runs)
 uv run python -m quanvlab.runner aggregate                         # summaries -> results/*.json
+uv run python -m quanvlab.export samples                           # sample pictures -> web/public/samples
 uv sync --extra export; uv run python -m quanvlab.export models    # demo classifiers -> web/public/models (ONNX)
 ```
 

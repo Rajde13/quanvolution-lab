@@ -70,6 +70,10 @@ export function randomSpec(
   }
 }
 
+/** The circuits an experiment uses, one per filter: same seed rule as `circuit_specs` in Python. */
+export const circuitSpecs = (seed: number, nFilters: number, depth: number, entangler: Entangler) =>
+  Array.from({ length: nFilters }, (_, f) => randomSpec(seed * 1000 + f, depth, entangler))
+
 /** Validate untrusted JSON (e.g. a fetched spec) with the same rules as Python's `validate`. */
 export function parseSpec(data: unknown): CircuitSpec {
   const d = data as Partial<CircuitSpec>

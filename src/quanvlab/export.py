@@ -1,6 +1,7 @@
 """Exports from Python to the web app.
 
 ``python -m quanvlab.export golden``  writes the test fixtures the TypeScript simulator must reproduce.
+``python -m quanvlab.export samples``  writes a few test images per dataset for the site's sample picker.
 ``python -m quanvlab.export models``  trains the demo classifiers (E1's small-CNN runs, seed 0, tuned settings) on the
 CPU and writes each head as ONNX, plus a manifest with every front-end's parameters. The browser computes the
 front-end's features itself, so the feature maps it draws are exactly what the head classifies.
@@ -9,6 +10,7 @@ front-end's features itself, so the feature maps it draws are exactly what the h
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import math
 from itertools import islice
@@ -29,6 +31,7 @@ from .train import run
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web"
 GOLDEN_PATH = WEB / "src" / "quantum" / "__fixtures__" / "golden.json"
+SAMPLES_PATH = WEB / "public" / "samples" / "samples.json"
 MODELS_DIR = WEB / "public" / "models"
 PARITY_DIR = WEB / "src" / "model" / "__fixtures__"
 PARITY_ATOL = 1e-4
@@ -170,15 +173,53 @@ def export_models(runs: Path) -> None:
     (MODELS_DIR / "manifest.json").write_text(json.dumps(manifest))
 
 
+CLASS_NAMES = {
+    "mnist": [str(d) for d in range(10)],
+    "fashion": [
+        "T-shirt",
+        "Trousers",
+        "Pullover",
+        "Dress",
+        "Coat",
+        "Sandal",
+        "Shirt",
+        "Trainer",
+        "Bag",
+        "Ankle boot",
+    ],
+}
+
+
+def samples() -> dict:
+    """One test image per class; pixels are 784 bytes (0 = black), row by row, in base64."""
+    out = {}
+    for dataset in DATASETS:
+        test = load(dataset, train=False)
+        out[dataset] = [
+            {
+                "label": CLASS_NAMES[dataset][int(test.y[i])],
+                "pixels": base64.b64encode(
+                    bytes((test.x[i] * 255).round().int().flatten().tolist())
+                ).decode(),
+            }
+            for i in sample_indices(test.y, per_class=1)
+        ]
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m quanvlab.export")
-    ap.add_argument("what", choices=["golden", "models"])
+    ap.add_argument("what", choices=["golden", "samples", "models"])
     ap.add_argument("--runs", type=Path, help="run files with the tuning results")
     args = ap.parse_args()
     if args.what == "golden":
         GOLDEN_PATH.parent.mkdir(parents=True, exist_ok=True)
         GOLDEN_PATH.write_text(json.dumps(golden(), indent=1))
         print(f"wrote {GOLDEN_PATH.relative_to(ROOT)}")
+    if args.what == "samples":
+        SAMPLES_PATH.parent.mkdir(parents=True, exist_ok=True)
+        SAMPLES_PATH.write_text(json.dumps(samples()))
+        print(f"wrote {SAMPLES_PATH.relative_to(ROOT)}")
     if args.what == "models":
         export_models(args.runs or data_root() / "runs")
 

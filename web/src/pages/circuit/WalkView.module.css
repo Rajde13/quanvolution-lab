@@ -1,0 +1,14 @@
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 899px) {
+  .view {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    height: 104vw;
+    max-height: 520px;
+  }
+}

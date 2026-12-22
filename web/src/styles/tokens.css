@@ -1,0 +1,62 @@
+/* The one place for shared values. Components use these names and never literal colours, spacing or type sizes. */
+:root {
+  color-scheme: light dark;
+
+  /* spacing: multiples of 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* type: one family at one weight, so size does the work; the fallbacks share Times' proportions */
+  --font: 'Times New Roman', Times, 'Liberation Serif', Tinos, serif;
+  --text-xs: 0.9375rem;
+  --text-sm: 1.0625rem;
+  --text-md: 1.1875rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2.25rem;
+  --text-2xl: 3.5rem;
+  --text-3xl: clamp(3.75rem, 8vw, 7.5rem);
+  --leading-none: 1;
+  --leading-tight: 1.1;
+  --leading-snug: 1.35;
+  --leading: 1.5;
+  --tracking-tight: -0.02em;
+  --weight: 400;
+
+  /* shape: everything is square, like the pixels */
+  --border: 1px;
+  --focus-width: 3px;
+
+  --page-width: 1200px;
+  --text-width: 64ch;
+  --control-height: 44px;
+
+  /* surfaces and ink: plain black and white, so colour is left for meaning */
+  --color-page: light-dark(#ffffff, #161616);
+  --color-surface: light-dark(#ffffff, #161616);
+  --color-sunken: light-dark(#f0f0f0, #242424);
+  --color-ink: light-dark(#111111, #f2f2f2);
+  --color-muted: light-dark(#555555, #b4b4b4);
+  --color-line: light-dark(#cccccc, #454545);
+  --color-control: light-dark(#767676, #8c8c8c);
+  --color-on-ink: light-dark(#ffffff, #161616);
+  --color-error: light-dark(#a8262b, #ff9d98);
+  --color-stage: #000000;
+
+  /* series: the same meaning in every chart and picture */
+  --color-quantum: light-dark(#008c7e, #1fa59d);
+  --color-quantum-soft: light-dark(#d3ebe8, #16474a);
+  --color-classical: light-dark(#b8690a, #c98222);
+  --color-raw: light-dark(#767676, #9a9a9a);
+}
+
+/* for what sits on the black intro, whatever the visitor's own theme is */
+[data-theme='night'] {
+  color-scheme: dark;
+  color: var(--color-ink);
+}

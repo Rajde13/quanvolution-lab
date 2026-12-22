@@ -1,0 +1,51 @@
+/* Shared by Slider and Select, so every labelled control lines up. */
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.head output {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  width: 100%;
+  height: var(--control-height);
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--color-control), var(--color-control)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 24px;
+  border: 0;
+  background: var(--color-ink);
+}
+
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 24px;
+  border: 0;
+  background: var(--color-ink);
+}
+
+.select {
+  width: 100%;
+  height: var(--control-height);
+  padding-inline: var(--space-3);
+  border: var(--border) solid var(--color-control);
+  background: var(--color-surface);
+}

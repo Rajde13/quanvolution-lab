@@ -67,10 +67,15 @@ export function applyOp(state: State, op: Op): void {
     }
     return
   }
-  const [aR, aI, bR, bI, cR, cI, dR, dI] = rotationMatrix(op.gate, op.param as number)
-  const m = mask(op.wires[0])
+  applyMatrix(state, rotationMatrix(op.gate, op.param as number), op.wires[0])
+}
+
+/** A 2x2 matrix on one wire, or only where the control wire is 1. */
+function applyMatrix({ re, im }: State, matrix: number[], wire: number, control?: number): void {
+  const [aR, aI, bR, bI, cR, cI, dR, dI] = matrix
+  const m = mask(wire)
   for (let i0 = 0; i0 < DIM; i0++) {
-    if (i0 & m) continue
+    if (i0 & m || (control !== undefined && bit(i0, control) === 0)) continue
     const i1 = i0 | m
     const xR = re[i0]
     const xI = im[i0]
@@ -81,6 +86,13 @@ export function applyOp(state: State, op: Op): void {
     re[i1] = cR * xR - cI * xI + dR * yR - dI * yI
     im[i1] = cR * xI + cI * xR + dR * yI + dI * yR
   }
+}
+
+/** The first part of an op, `t` from 0 (nothing yet) to 1 (all of it): what a slowed-down gate passes through. */
+export function applyPart(state: State, op: Op, t: number): void {
+  if (op.gate !== 'CNOT') return applyOp(state, { ...op, param: (op.param as number) * t })
+  const [r, i] = [Math.cos(Math.PI * t) / 2, Math.sin(Math.PI * t) / 2]
+  applyMatrix(state, [0.5 + r, i, 0.5 - r, -i, 0.5 - r, -i, 0.5 + r, i], op.wires[1], op.wires[0])
 }
 
 /** States after the encoding and after every op (length ops + 1): drives the step-by-step view. */
@@ -118,31 +130,30 @@ export function expvals(spec: CircuitSpec, patch: ArrayLike<number>): Float64Arr
   return expvalsFromProbs(probabilities(run(spec, patch)))
 }
 
-/** Meyer-Wallach entanglement Q of a pure state: 0 for product states, up to 1. */
-export function meyerWallach(state: State): number {
-  let purity = 0
-  for (let k = 0; k < N_QUBITS; k++) {
-    // reduced density matrix of qubit k: rho[a][b] = sum_rest psi[a, rest] * conj(psi[b, rest])
-    let r00 = 0
-    let r11 = 0
-    let r01Re = 0
-    let r01Im = 0
-    const m = mask(k)
+/**
+ * Each qubit's Bloch vector [x, y, z] once the other three are ignored. Length 1 means the qubit has a state of
+ * its own; the more it is entangled with the others, the shorter the vector.
+ */
+export function blochVectors(state: State): number[][] {
+  return Array.from({ length: N_QUBITS }, (_, wire) => {
+    const m = mask(wire)
+    const v = [0, 0, 0]
     for (let idx = 0; idx < DIM; idx++) {
       if (idx & m) continue
       const j = idx | m
-      const aR = state.re[idx]
-      const aI = state.im[idx]
-      const bR = state.re[j]
-      const bI = state.im[j]
-      r00 += aR * aR + aI * aI
-      r11 += bR * bR + bI * bI
-      r01Re += aR * bR + aI * bI
-      r01Im += aI * bR - aR * bI
+      const [aR, aI, bR, bI] = [state.re[idx], state.im[idx], state.re[j], state.im[j]]
+      v[0] += 2 * (aR * bR + aI * bI)
+      v[1] += 2 * (aR * bI - aI * bR)
+      v[2] += aR * aR + aI * aI - bR * bR - bI * bI
     }
-    purity += r00 * r00 + r11 * r11 + 2 * (r01Re * r01Re + r01Im * r01Im)
-  }
-  return 2 * (1 - purity / N_QUBITS)
+    return v
+  })
+}
+
+/** Meyer-Wallach entanglement Q of a pure state: 0 for product states, up to 1. */
+export function meyerWallach(state: State): number {
+  const squares = blochVectors(state).map(([x, y, z]) => x * x + y * y + z * z)
+  return 1 - squares.reduce((a, b) => a + b) / N_QUBITS
 }
 
 /**

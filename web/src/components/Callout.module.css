@@ -1,0 +1,5 @@
+.callout {
+  max-width: var(--text-width);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}

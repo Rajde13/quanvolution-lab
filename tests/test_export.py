@@ -1,8 +1,12 @@
 """The exported heads and front-end parameters must reproduce the PyTorch models."""
 
+import base64
+
 import pytest
 import torch
+from synthetic import synthetic
 
+from quanvlab import export
 from quanvlab.circuits import CircuitSpec
 from quanvlab.export import frontend_params, head_to_onnx, onnx_logits, sample_indices
 from quanvlab.frontends import FRONTENDS, build_frontend
@@ -44,3 +48,13 @@ def test_exported_params_rebuild_the_features(name):
 def test_sample_indices_take_two_per_class():
     y = torch.arange(10).repeat(5)
     assert y[sample_indices(y)].tolist() == [c for c in range(10) for _ in range(2)]
+
+
+def test_samples_decode_to_the_test_images(monkeypatch):
+    test = synthetic(20, seed=0)
+    monkeypatch.setattr(export, "load", lambda name, train: test)
+    out = export.samples()
+    assert [s["label"] for s in out["mnist"]] == [str(d) for d in range(10)]
+    assert out["fashion"][9]["label"] == "Ankle boot"
+    pixels = torch.tensor(list(base64.b64decode(out["mnist"][3]["pixels"]))).reshape(28, 28) / 255
+    assert torch.allclose(pixels, test.x[3], atol=0.5 / 255 + 1e-6)

@@ -1,0 +1,55 @@
+.mark {
+  flex: none;
+}
+
+.markGrid {
+  fill: var(--color-surface);
+  stroke: var(--color-control);
+}
+
+.markPixel {
+  fill: var(--color-ink);
+}
+
+.patch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1;
+  border: var(--border) solid var(--color-control);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.cell:focus-within {
+  z-index: 1;
+  /* two rings, so focus shows on black and on white pixels */
+  outline: var(--focus-width) solid var(--color-ink);
+  box-shadow: inset 0 0 0 var(--focus-width) var(--color-surface);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  border: var(--border) solid var(--color-control);
+}

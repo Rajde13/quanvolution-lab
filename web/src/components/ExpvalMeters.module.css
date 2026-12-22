@@ -1,0 +1,43 @@
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: auto 1fr 48px 32px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.scale {
+  position: relative;
+  height: 32px;
+  background:
+    linear-gradient(var(--color-control), var(--color-control)) center / 1px 12px no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) center / 100% 2px no-repeat;
+}
+
+.needle {
+  position: absolute;
+  top: 4px;
+  width: 8px;
+  height: 24px;
+  margin-left: -4px;
+  background: var(--color-quantum);
+}
+
+.value {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pixel {
+  width: 32px;
+  height: 32px;
+  border: var(--border) solid var(--color-control);
+}

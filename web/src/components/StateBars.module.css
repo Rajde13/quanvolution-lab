@@ -1,0 +1,41 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-none);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.table tbody th,
+.table tbody td {
+  height: 20px;
+  padding: 0;
+}
+
+.table tbody th {
+  width: 40px;
+  text-align: left;
+}
+
+.track {
+  border-left: var(--border) solid var(--color-control);
+}
+
+.bar {
+  height: 12px;
+  background: var(--color-quantum);
+}
+
+.table .value {
+  width: 48px;
+  color: var(--color-muted);
+  text-align: right;
+}

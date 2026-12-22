@@ -1,0 +1,27 @@
+.map {
+  position: relative;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  outline: var(--border) solid var(--color-control);
+}
+
+/* two rings, so it shows on black and on white pixels */
+.marker {
+  position: absolute;
+  outline: calc(2 * var(--border)) solid var(--color-ink);
+  box-shadow: 0 0 0 calc(3 * var(--border)) var(--color-surface);
+  pointer-events: none;
+}
+
+/* a cell is only about 5px wide on a phone */
+@media (max-width: 640px) {
+  .marker {
+    outline-width: var(--border);
+    box-shadow: 0 0 0 calc(2 * var(--border)) var(--color-surface);
+  }
+}

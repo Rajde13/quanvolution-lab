@@ -1,0 +1,24 @@
+import type { Entangler } from '../quantum/spec'
+
+/** Fixed decimals with a real minus sign and no "-0.00". */
+export function num(value: number, digits = 2): string {
+  const s = value.toFixed(digits)
+  return Number(s) === 0 ? (0).toFixed(digits) : s.replace('-', '−')
+}
+
+/** An angle in radians as a multiple of pi, e.g. 1.5708 -> "0.50π". */
+export const piAngle = (radians: number) => `${num(radians / Math.PI)}π`
+
+export const PIXEL_NAMES = ['top-left', 'top-right', 'bottom-left', 'bottom-right'] as const
+
+/** A patch by its place among the 14 x 14, counted from the top-left. */
+export const place = (cell: number) => `row ${Math.floor(cell / 14) + 1}, column ${(cell % 14) + 1}`
+
+/** The entangler setting in the visitor's words. */
+export const ENTANGLER_OPTIONS: { value: Entangler; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'ring', label: 'Ring' },
+  { value: 'all', label: 'All pairs' },
+]
+
+export const layers = (depth: number) => (depth === 1 ? '1 layer' : `${depth} layers`)

@@ -1,0 +1,19 @@
+.name::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.4em;
+}
+
+.raw::before {
+  background: var(--color-raw);
+}
+
+.classical::before {
+  background: var(--color-classical);
+}
+
+.quantum::before {
+  background: var(--color-quantum);
+}

@@ -1,0 +1,77 @@
+.scroller {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.scroller svg {
+  display: block;
+}
+
+.wire {
+  stroke: var(--color-control);
+}
+
+.scroller text {
+  fill: var(--color-ink);
+  font-size: var(--text-xs);
+  text-anchor: middle;
+}
+
+/* gates still to come are dashed outlines, applied gates are solid, the current one is filled */
+.todo rect,
+.done rect,
+.active rect,
+.target {
+  fill: var(--color-surface);
+  stroke: var(--color-control);
+}
+
+.todo rect,
+.todo .target {
+  stroke-dasharray: 3 3;
+}
+
+.todo text {
+  fill: var(--color-muted);
+}
+
+.done rect,
+.done .target {
+  stroke: var(--color-ink);
+}
+
+.active rect,
+.active .target {
+  fill: var(--color-quantum-soft);
+  stroke: var(--color-quantum);
+  stroke-width: 2;
+}
+
+.link,
+.meter {
+  fill: none;
+  stroke: var(--color-control);
+}
+
+.control {
+  fill: var(--color-control);
+}
+
+.done .link,
+.done .meter,
+.active .meter {
+  stroke: var(--color-ink);
+}
+
+.done .control {
+  fill: var(--color-ink);
+}
+
+.active .link {
+  stroke: var(--color-quantum);
+  stroke-width: 2;
+}
+
+.active .control {
+  fill: var(--color-quantum);
+}

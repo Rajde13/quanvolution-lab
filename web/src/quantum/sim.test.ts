@@ -3,6 +3,9 @@ import golden from './__fixtures__/golden.json'
 import { mulberry32 } from './rng'
 import { parseSpec, randomSpec, type CircuitSpec } from './spec'
 import {
+  applyOp,
+  applyPart,
+  blochVectors,
   encode,
   expvals,
   expvalsFromProbs,
@@ -110,5 +113,45 @@ describe('quanvolve', () => {
 
   it('rejects images that are not square with an even side', () => {
     expect(() => quanvolve(new Float64Array(27 * 27), [randomSpec(0)])).toThrow()
+  })
+})
+
+describe('blochVectors', () => {
+  const bloch = (ops: CircuitSpec['ops']) => {
+    const state = encode([0, 0, 0, 0])
+    ops.forEach((op) => applyOp(state, op))
+    return blochVectors(state)
+  }
+
+  it('points the right way for one-qubit gates', () => {
+    expectClose(blochVectors(encode([0, 1, 0.5, 0])).flat(), [0, 0, 1, 0, 0, -1, 1, 0, 0, 0, 0, 1], 1e-12)
+    // RX by a quarter turn takes |0> to -y
+    expectClose(bloch([{ gate: 'RX', wires: [0], param: Math.PI / 2 }])[0], [0, -1, 0], 1e-12)
+  })
+
+  it('has the measured averages as its height, and shrinks to nothing for a Bell pair', () => {
+    const spec = randomSpec(3)
+    const patch = [0.1, 0.8, 0.4, 0.6]
+    expectClose(blochVectors(run(spec, patch)).map((v) => v[2]), expvals(spec, patch), 1e-12) // prettier-ignore
+    const bell = bloch([{ gate: 'RY', wires: [0], param: Math.PI / 2 }, { gate: 'CNOT', wires: [0, 1] }]) // prettier-ignore
+    expectClose([...bell[0], ...bell[1]], [0, 0, 0, 0, 0, 0], 1e-12)
+  })
+})
+
+describe('applyPart', () => {
+  const start = () => run(randomSpec(5), [0.3, 0.9, 0.2, 0.6])
+  const flat = (s: { re: Float64Array; im: Float64Array }) => [...s.re, ...s.im]
+
+  it.each(randomSpec(5).ops.map((op) => [op.gate + op.wires.join(''), op] as const))('%s: nothing, halves, whole', (_, op) => {
+    const none = start()
+    applyPart(none, op, 0)
+    expectClose(flat(none), flat(start()), 1e-12)
+    const [whole, halves, exact] = [start(), start(), start()]
+    applyPart(whole, op, 1)
+    applyPart(halves, op, 0.5)
+    applyPart(halves, op, 0.5)
+    applyOp(exact, op)
+    expectClose(flat(whole), flat(exact), 1e-12)
+    expectClose(flat(halves), flat(exact), 1e-12)
   })
 })
