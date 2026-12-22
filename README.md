@@ -21,6 +21,20 @@ uv run pytest
 
 VS Code's integrated terminal sets these variables automatically (`.vscode/settings.json`).
 
+## Running the experiments
+
+```powershell
+uv run python -m quanvlab.runner run tune e1 e2 e3 e4 e5 --quick   # whole pipeline on tiny grids, ~1.5 min
+uv run python -m quanvlab.runner status                            # progress of the full grids (965 runs)
+uv run python -m quanvlab.runner aggregate                         # summaries -> results/*.json
+uv sync --extra export; uv run python -m quanvlab.export models    # demo classifiers -> web/public/models (ONNX)
+```
+
+The full grids run on Google Colab's GPU with `notebooks/colab_experiments.ipynb`, which saves every finished run to
+Google Drive and resumes after a disconnect. Every run uses the same protocol: a fixed 6,000-image validation set for
+early stopping and tuning, class-balanced training subsets per seed, the test set touched once, 5 seeds, and 95%
+Student-t intervals (paired across seeds when comparing two front-ends).
+
 Web app (needs Node 22.12+; with nvm-windows run `nvm use 24.11.1` first):
 
 ```powershell
