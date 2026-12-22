@@ -4,8 +4,9 @@ import json
 
 import pytest
 import torch
+from synthetic import synthetic
 
-from quanvlab.data import Split, Splits, make_splits, stratified_indices
+from quanvlab.data import Splits, make_splits, stratified_indices
 from quanvlab.experiments import EXPERIMENTS
 from quanvlab.frontends import FRONTENDS, CRandom, NoisyQuanvolution, build_frontend, circuit_specs
 from quanvlab.heads import HEADS, build_head
@@ -13,17 +14,6 @@ from quanvlab.quanv import Quanvolution
 from quanvlab.runner import _write_atomic, load_tuned, main, shard_of
 from quanvlab.stats import mean_ci, paired_diff
 from quanvlab.train import Noise, RunConfig, _features, run
-
-
-def synthetic(n: int, seed: int) -> Split:
-    """Class c = a bright 7x7 block at grid cell c of a 4x4 grid, plus noise: easy but not trivial."""
-    g = torch.Generator().manual_seed(seed)
-    y = torch.arange(n) % 10
-    x = torch.rand(n, 28, 28, generator=g) * 0.3
-    for i, c in enumerate(y.tolist()):
-        r, col = divmod(c, 4)
-        x[i, 7 * r : 7 * r + 7, 7 * col : 7 * col + 7] += 0.7
-    return Split(x.clamp(0, 1), y)
 
 
 @pytest.fixture(scope="module")

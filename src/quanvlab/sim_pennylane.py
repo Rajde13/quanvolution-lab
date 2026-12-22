@@ -79,3 +79,25 @@ def noisy_probs(
         return qml.probs(wires=WIRES)
 
     return np.asarray(circuit(), dtype=np.float64)
+
+
+def counts(
+    spec: CircuitSpec,
+    patch,
+    shots: int,
+    depolarizing: float = 0.0,
+    readout: float = 0.0,
+    seed: int | None = None,
+) -> list[int]:
+    """Measure the circuit ``shots`` times: how often each of the 16 basis states came up."""
+    noisy = depolarizing > 0 or readout > 0
+    dev = qml.device("default.mixed" if noisy else "default.qubit", wires=N_QUBITS, seed=seed)
+
+    @qml.set_shots(shots)
+    @qml.qnode(dev)
+    def circuit():
+        _apply(spec, patch, depolarizing, readout)
+        return qml.counts(wires=WIRES, all_outcomes=True)
+
+    result = circuit()
+    return [int(result[format(i, f"0{N_QUBITS}b")]) for i in range(2**N_QUBITS)]

@@ -153,10 +153,16 @@ def run(
     device: str = "cpu",
     splits: Splits | None = None,
     on_model: Callable[[nn.Module, nn.Module], None] | None = None,
+    on_step: Callable[[int, int], None] | None = None,
+    on_eval: Callable[[dict], None] | None = None,
+    eval_every: int | None = None,
 ) -> dict:
     """Train one model and return its metrics as a JSON-ready dict.
 
     ``on_model(frontend, head)`` receives the trained modules (best weights), e.g. to export them.
+    ``on_step(step, total)`` and ``on_eval(point)`` report progress; an exception raised in one stops the run.
+    ``eval_every`` overrides how many steps lie between validation checks. These are arguments, not settings in
+    ``cfg``, because every field of ``cfg`` is part of the run id.
     """
     dev = torch.device(device)
     set_determinism(cfg.seed, dev)
@@ -199,7 +205,7 @@ def run(
     n = len(y_train)
     steps_per_epoch = math.ceil(n / cfg.batch_size)
     total_steps = max(cfg.max_epochs * steps_per_epoch, cfg.min_steps)
-    eval_every = (
+    eval_every = eval_every or (
         steps_per_epoch if steps_per_epoch >= 50 else 50
     )  # once per epoch, tiny sets every 50 steps
     g = torch.Generator().manual_seed(cfg.seed)
@@ -221,6 +227,8 @@ def run(
             running += loss.detach().double()  # no GPU sync per step
             step += 1
             since += 1
+            if on_step is not None:
+                on_step(step, total_steps)
             if step % eval_every == 0 or step == total_steps:
                 val_acc, val_loss, _ = evaluate(model, x_val, y_val, dev)
                 curve.append(
@@ -232,6 +240,8 @@ def run(
                         "val_loss": val_loss,
                     }
                 )
+                if on_eval is not None:
+                    on_eval(curve[-1])
                 running, since = 0.0, 0
                 if val_acc > best[0]:
                     best, bad = (val_acc, copy.deepcopy(model.state_dict()), step), 0

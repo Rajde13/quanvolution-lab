@@ -21,6 +21,27 @@ uv run pytest
 
 VS Code's integrated terminal sets these variables automatically (`.vscode/settings.json`).
 
+## The API
+
+A small FastAPI service runs what needs Python: circuits in PennyLane (with noise and shots) and short training jobs
+whose progress streams to the page. The site still works when it is offline.
+
+```powershell
+uv sync --extra api
+uv run uvicorn quanvlab.api.app:app --port 7860   # http://localhost:7860/docs
+docker build -t quanvlab-api .                    # the image used for hosting
+```
+
+| Endpoint | Does |
+|---|---|
+| `GET /health` | versions, limits, queue length |
+| `POST /simulate` | one 2x2 patch through a circuit in PennyLane |
+| `POST /jobs/train` | queue a training run (up to 5,000 images, 5 epochs, 120 s) |
+| `GET /jobs/{id}/events` | live progress as Server-Sent Events |
+
+Settings: `QUANVLAB_CORS_ORIGINS` (comma-separated sites allowed to call it) and `QUANVLAB_TRUSTED_PROXIES` (number of
+proxies in front of it, used for the per-visitor rate limits).
+
 ## Running the experiments
 
 ```powershell
