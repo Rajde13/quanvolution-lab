@@ -4,6 +4,7 @@ import { ChartFrame } from '../../components/ChartFrame'
 import { CircuitDiagram } from '../../components/CircuitDiagram'
 import { FeatureMap } from '../../components/FeatureMap'
 import { SeriesName } from '../../components/SeriesName'
+import { FILTERS } from '../../lib/format'
 import { cosFeatures, randomCosParams, rawFeatures } from '../../model/classical'
 import { useSamples } from '../../model/samples'
 import { quanvolve } from '../../quantum/sim'
@@ -21,9 +22,9 @@ export function HomePage() {
     if (!image) return
     const third = (values: Float64Array) => values.subarray(2 * 14 * 14, 3 * 14 * 14) // of the four outputs
     return [
-      { kind: 'raw' as const, name: 'Raw pixels', min: 0, values: third(rawFeatures(image)) },
-      { kind: 'classical' as const, name: 'Classical random filter', min: -1, values: third(cosFeatures(image, randomCosParams(7, 1))) },
-      { kind: 'quantum' as const, name: 'Quantum random filter', min: -1, values: third(quanvolve(image, SPECS)) },
+      { ...FILTERS.raw, min: 0, values: third(rawFeatures(image)) },
+      { ...FILTERS.c_random, min: -1, values: third(cosFeatures(image, randomCosParams(7, 1))) },
+      { ...FILTERS.q_random, min: -1, values: third(quanvolve(image, SPECS)) },
     ]
   }, [image])
 

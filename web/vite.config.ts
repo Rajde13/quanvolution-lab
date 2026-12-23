@@ -16,5 +16,6 @@ export default defineConfig({
   base: '/quanvolution-lab/',
   // keep light-dark() as written: the fallback for older browsers cannot switch the black intro to night colours
   build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },
+  server: { fs: { allow: ['.', '../results'] } }, // the results live next to web/, in results/
   plugins: [react(), pagesFallback()],
 })

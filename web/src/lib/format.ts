@@ -21,4 +21,17 @@ export const ENTANGLER_OPTIONS: { value: Entangler; label: string }[] = [
   { value: 'all', label: 'All pairs' },
 ]
 
+/** The settings of a measurements slider; undefined means exact averages. */
+export const SHOTS = [16, 64, 256, 1024, undefined]
+export const shotsText = (shots?: number) => (shots ? shots.toLocaleString('en') : 'Exact')
+
+/** The five filters by the names the site gives them, and the kind that decides their colour. */
+export const FILTERS = {
+  raw: { name: 'Raw pixels', kind: 'raw' },
+  c_random: { name: 'Classical random filter', kind: 'classical' },
+  c_learned: { name: 'Classical learned filter', kind: 'classical' },
+  q_random: { name: 'Quantum random filter', kind: 'quantum' },
+  q_trainable: { name: 'Quantum learned filter', kind: 'quantum' },
+} as const
+
 export const layers = (depth: number) => (depth === 1 ? '1 layer' : `${depth} layers`)

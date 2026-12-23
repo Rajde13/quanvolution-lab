@@ -8,7 +8,7 @@ import { SamplePicker } from '../../components/SamplePicker'
 import { Select } from '../../components/Select'
 import { SeriesName } from '../../components/SeriesName'
 import { Slider } from '../../components/Slider'
-import { ENTANGLER_OPTIONS, PIXEL_NAMES, layers, place } from '../../lib/format'
+import { ENTANGLER_OPTIONS, FILTERS, PIXEL_NAMES, SHOTS, layers, place, shotsText } from '../../lib/format'
 import { cosFeatures, randomCosParams, rawFeatures } from '../../model/classical'
 import { useSamples, type Dataset, type Sample } from '../../model/samples'
 import { mulberry32 } from '../../quantum/rng'
@@ -17,7 +17,6 @@ import { circuitSpecs, type Entangler } from '../../quantum/spec'
 import styles from './PlaygroundPage.module.css'
 
 const CELLS = 14 * 14
-const SHOTS = [16, 64, 256, 1024, undefined] // undefined: exact averages
 const BLANK = new Float32Array(28 * 28)
 
 export function PlaygroundPage() {
@@ -56,24 +55,21 @@ export function PlaygroundPage() {
   const mapsPerFilter = (i: number) => (filters > 1 ? `filter ${Math.floor(i / 4) + 1}, ` : '')
   const rows = [
     {
-      title: 'Raw pixels',
-      kind: 'raw' as const,
+      ...FILTERS.raw,
       caption: 'No filter: the same pixels, sorted into four smaller pictures.',
       values: raw,
       min: 0,
       label: (i: number) => `Raw pixels, ${PIXEL_NAMES[i]} of each patch`,
     },
     {
-      title: 'Classical random filter',
-      kind: 'classical' as const,
+      ...FILTERS.c_random,
       caption: 'Random weights and a cosine. This is the fair rival: random too, but nothing quantum about it.',
       values: classical,
       min: -1,
       label: (i: number) => `Classical random filter, ${mapsPerFilter(i)}output ${(i % 4) + 1}`,
     },
     {
-      title: 'Quantum random filter',
-      kind: 'quantum' as const,
+      ...FILTERS.q_random,
       caption: shots
         ? `A random four-qubit circuit, each output averaged over ${shots.toLocaleString('en')} measurements.`
         : 'A random four-qubit circuit, one output per qubit.',
@@ -114,7 +110,7 @@ export function PlaygroundPage() {
           min={0}
           max={SHOTS.length - 1}
           onChange={setShotsIndex}
-          valueText={shots ? shots.toLocaleString('en') : 'Exact'}
+          valueText={shotsText(shots)}
         />
       </div>
 
@@ -164,9 +160,9 @@ export function PlaygroundPage() {
             )
           ) : (
             rows.map((row) => (
-              <section key={row.title} className={styles.row}>
+              <section key={row.name} className={styles.row}>
                 <h2>
-                  <SeriesName kind={row.kind}>{row.title}</SeriesName>
+                  <SeriesName kind={row.kind}>{row.name}</SeriesName>
                 </h2>
                 <ChartFrame caption={row.caption}>
                   <div className={styles.maps}>

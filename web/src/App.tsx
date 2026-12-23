@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
 import { CircuitPage } from './pages/circuit/CircuitPage'
+import { ClassifyPage } from './pages/classify/ClassifyPage'
 import { HomePage } from './pages/home/HomePage'
 import { PlaygroundPage } from './pages/playground/PlaygroundPage'
 
@@ -8,6 +9,7 @@ const PAGES = [
   { path: '/', label: 'Home', element: <HomePage /> },
   { path: '/circuit', label: 'Inside one filter', element: <CircuitPage /> },
   { path: '/playground', label: 'Playground', element: <PlaygroundPage /> },
+  { path: '/classify', label: 'Classify', element: <ClassifyPage /> },
 ]
 
 export default function App() {
