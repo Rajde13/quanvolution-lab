@@ -3,7 +3,9 @@
 Quanvolutional neural networks (Henderson et al., 2019) compared against classical controls under the same conditions,
 with an interactive site where you can inspect a quantum filter, draw digits and train your own model.
 
-> Work in progress. Results, live demo link and screenshots will land here.
+**Live site: https://rajde13.github.io/quanvolution-lab/**
+
+> Work in progress. The write-up and screenshots will land here.
 
 ## Development setup (Windows)
 
@@ -54,8 +56,8 @@ uv sync --extra export; uv run python -m quanvlab.export models    # demo classi
 
 The full grids run on Google Colab's GPU with `notebooks/colab_experiments.ipynb`, which saves every finished run to
 Google Drive and resumes after a disconnect. Every run uses the same protocol: a fixed 6,000-image validation set for
-early stopping and tuning, class-balanced training subsets per seed, the test set touched once, 5 seeds, and 95%
-Student-t intervals (paired across seeds when comparing two front-ends).
+early stopping and tuning, class-balanced training subsets per seed, the test set used only after training, 5 seeds, and
+95% Student-t intervals (paired across seeds when comparing two front-ends). The 120 tuning runs use a separate seed.
 
 Web app (needs Node 22.12+; with nvm-windows run `nvm use 24.11.1` first):
 
@@ -64,3 +66,6 @@ cd web
 npm install
 npm run dev
 ```
+
+Every push to `main` that passes the checks publishes the site to GitHub Pages (`.github/workflows/ci.yml`). The
+repository needs Settings > Pages > Source set to "GitHub Actions" once.

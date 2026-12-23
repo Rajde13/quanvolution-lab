@@ -1,0 +1,54 @@
+.prose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.formula {
+  padding-left: var(--space-8);
+  font-size: var(--text-lg);
+}
+
+.formula sub {
+  font-size: 0.7em;
+  line-height: 0; /* keeps the line as tall as the others */
+}
+
+.figure {
+  margin-top: var(--space-6);
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.facts dt {
+  font-size: var(--text-lg);
+}
+
+.facts dd {
+  max-width: var(--text-width);
+  margin: 0;
+}
+
+.sources {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources p + p {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .formula {
+    padding-left: var(--space-4);
+    font-size: var(--text-md);
+  }
+}

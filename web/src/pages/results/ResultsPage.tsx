@@ -7,12 +7,14 @@ import { LineChart, type Series } from '../../components/LineChart'
 import { PageHeader } from '../../components/PageHeader'
 import { Select } from '../../components/Select'
 import { SeriesName } from '../../components/SeriesName'
+import { SplitSection } from '../../components/SplitSection'
 import { Toggle } from '../../components/Toggle'
 import { DATASET_OPTIONS, FILTERS, num } from '../../lib/format'
 import type { Frontend } from '../../model/classifier'
 import {
   FRONTENDS,
   N_RUNS,
+  N_TUNING_RUNS,
   SIZES,
   accuracy,
   accuracyAt,
@@ -271,7 +273,7 @@ export function ResultsPage() {
           <a href={summaryUrl} download="quanvolution-lab-results.csv">
             one table (CSV)
           </a>
-          . Each filter got its own learning rate, chosen in 120 further runs with a separate random start.
+          . Each filter got its own learning rate, chosen in {N_TUNING_RUNS} further runs with a separate random start.
         </p>
       </section>
     </>
@@ -280,14 +282,9 @@ export function ResultsPage() {
 
 const EXAMPLE = [0.9, 0.35, 0.1, 0.7]
 
-function Finding({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
-  return (
-    <section className={styles.finding}>
-      <div className={styles.text}>
-        <h2>{title}</h2>
-        {text}
-      </div>
-      <div className={styles.charts}>{children}</div>
-    </section>
-  )
-}
+/** One finding: its text beside its charts. */
+const Finding = ({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) => (
+  <SplitSection title={title} text={text}>
+    <div className={styles.charts}>{children}</div>
+  </SplitSection>
+)

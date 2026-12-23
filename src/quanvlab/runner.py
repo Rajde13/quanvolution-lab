@@ -291,10 +291,11 @@ def aggregate_e5(runs: list[dict]) -> dict:
 
 def aggregate_tune(out: Path) -> dict:
     return {
+        "n_runs": len(load_runs(out, "tune")),
         "best": [
             {"dataset": d, "frontend": f, "head": h, "lr": lr, "weight_decay": wd}
             for (d, f, h), (lr, wd) in sorted(load_tuned(out).items())
-        ]
+        ],
     }
 
 

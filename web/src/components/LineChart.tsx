@@ -20,7 +20,7 @@ interface Props {
   xTitle: string
   yTitle: string
   series: Series[]
-  unit: 'percent' | 'points'
+  unit: 'percent' | 'points' | 'number'
   /** What the zero line stands for in a chart of differences. */
   zero?: string
 }
@@ -30,7 +30,7 @@ export function LineChart({ x, xTitle, yTitle, series, unit, zero }: Props) {
   const [active, setActive] = useState<number>()
   const axis = ticks([...series.flatMap((s) => s.points.map((p) => p.mean)), ...(zero ? [0] : [])])
   const digits = axis.every(Number.isInteger) ? 0 : 1
-  const write = (v: number, d = 1) =>
+  const write = (v: number, d = unit === 'number' ? 2 : 1) =>
     (unit === 'points' && v > 0 && Number(v.toFixed(d)) ? '+' : '') + num(v, d) + (unit === 'percent' ? '%' : '')
   const marks = x.length <= 8 // on a long line they would run into each other
 

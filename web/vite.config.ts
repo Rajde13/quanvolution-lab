@@ -1,13 +1,14 @@
 import { copyFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { PATHS } from './src/paths.ts'
 
-/** GitHub Pages serves 404.html for unknown paths, so deep links such as /circuit still load the app. */
+/** GitHub Pages serves results.html for /results, and 404.html for paths it does not know. Both load the app. */
 const pagesFallback = (): Plugin => ({
   name: 'pages-fallback',
   apply: 'build',
   closeBundle() {
-    copyFileSync('dist/index.html', 'dist/404.html')
+    for (const path of [...PATHS, '/404']) copyFileSync('dist/index.html', `dist${path}.html`)
   },
 })
 

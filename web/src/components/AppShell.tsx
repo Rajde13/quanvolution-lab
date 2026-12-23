@@ -3,7 +3,7 @@ import { Link, NavLink, NavigationType, useLocation, useNavigationType } from 'r
 import styles from './AppShell.module.css'
 import { PixelMark } from './PixelGrid'
 
-const REPO_URL = 'https://github.com/Rajde13/quanvolution-lab'
+export const REPO_URL = 'https://github.com/Rajde13/quanvolution-lab'
 
 export function AppShell({ pages, children }: { pages: { path: string; label: string }[]; children: ReactNode }) {
   const main = useRef<HTMLElement>(null)

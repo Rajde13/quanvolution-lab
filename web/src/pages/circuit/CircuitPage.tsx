@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
+import { API_URL } from '../../api/client'
 import { Button } from '../../components/Button'
 import { Callout } from '../../components/Callout'
 import { ChartFrame } from '../../components/ChartFrame'
@@ -202,7 +203,7 @@ export function CircuitPage() {
         classical mix is what the experiments test.
       </Callout>
 
-      <PennyLaneCheck spec={spec} patch={patch} />
+      {API_URL && <PennyLaneCheck spec={spec} patch={patch} />}
     </>
   )
 }

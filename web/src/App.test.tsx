@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import samples from '../public/samples/samples.json'
 import App from './App'
+import { PATHS } from './paths'
 
 let still = false
 const webgl = vi.hoisted(() => ({ works: false }))
@@ -42,11 +43,18 @@ test.each([
   ['/playground', 'Playground', 'Playground'],
   ['/classify', 'Classify', 'Classify'],
   ['/results', 'Results', 'Results'],
+  ['/about', 'About', 'About'],
   ['/no-such-page', 'Quanvolution Lab', 'Home'],
 ])('%s shows its page and marks it in the menu', async (path, heading, link) => {
   open(path)
   expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(heading)
   expect(screen.getByRole('link', { current: 'page' }).textContent).toBe(link)
+})
+
+test('every page in the menu gets its own HTML file in the build', () => {
+  open('/about')
+  const menu = within(screen.getByRole('navigation', { name: 'Pages' })).getAllByRole('link')
+  expect(menu.map((a) => a.getAttribute('href'))).toEqual(['/', ...PATHS])
 })
 
 test('following a link starts at the top of the new page', async () => {

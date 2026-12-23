@@ -4,6 +4,7 @@ import e2 from '../../../results/e2.json'
 import e3 from '../../../results/e3.json'
 import e4 from '../../../results/e4.json'
 import e5 from '../../../results/e5.json'
+import tune from '../../../results/tune.json'
 import { parseSpec, type CircuitSpec } from '../quantum/spec'
 import type { Frontend } from './classifier'
 import type { Dataset } from './samples'
@@ -17,6 +18,9 @@ export interface Estimate {
 export type Head = 'cnn' | 'linear'
 export const FRONTENDS: Frontend[] = ['raw', 'c_random', 'c_learned', 'q_random', 'q_trainable']
 export const N_RUNS = [e1, e2, e3, e4, e5].reduce((sum, e) => sum + e.n_runs, 0)
+/** Runs that only chose each filter's settings, and the number of settings tried for each. */
+export const N_TUNING_RUNS = tune.n_runs
+export const N_SETTINGS = tune.n_runs / tune.best.length
 
 const percent = ({ mean, lo, hi }: Estimate): Estimate => ({ mean: 100 * mean, lo: 100 * lo, hi: 100 * hi })
 
