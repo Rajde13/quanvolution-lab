@@ -1,12 +1,8 @@
+import { DATASET_OPTIONS } from '../lib/format'
 import type { Dataset, Sample, Samples } from '../model/samples'
 import { PixelGrid } from './PixelGrid'
 import styles from './SamplePicker.module.css'
 import { Toggle } from './Toggle'
-
-const DATASETS: { value: Dataset; label: string }[] = [
-  { value: 'mnist', label: 'Digits' },
-  { value: 'fashion', label: 'Clothes' },
-]
 
 interface Props {
   samples?: Samples
@@ -21,7 +17,7 @@ interface Props {
 export function SamplePicker({ samples, failed, dataset, onDataset, picked, onPick }: Props) {
   return (
     <div className={styles.picker}>
-      <Toggle label="Samples" value={dataset} options={DATASETS} onChange={onDataset} />
+      <Toggle label="Samples" value={dataset} options={DATASET_OPTIONS} onChange={onDataset} />
       {samples ? (
         <ul className={styles.list}>
           {samples[dataset].map((s) => (

@@ -1,0 +1,53 @@
+/* stays in reach: the choice applies to charts all the way down */
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: var(--space-3);
+  background: var(--color-page);
+}
+
+.finding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  align-items: start;
+  gap: var(--space-6) var(--space-16);
+  padding-top: var(--space-8);
+  border-top: var(--border) solid var(--color-ink);
+}
+
+.text,
+.end {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.text h2 {
+  font-size: var(--text-xl);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  min-width: 0;
+  padding-bottom: var(--space-8);
+}
+
+.end {
+  padding-top: var(--space-8);
+  border-top: var(--border) solid var(--color-ink);
+}
+
+@media (max-width: 1023px) {
+  .finding {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .text h2 {
+    font-size: var(--text-lg);
+  }
+}

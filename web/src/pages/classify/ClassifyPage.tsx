@@ -8,8 +8,8 @@ import { SamplePicker } from '../../components/SamplePicker'
 import { SeriesName } from '../../components/SeriesName'
 import { Slider } from '../../components/Slider'
 import { FILTERS, SHOTS, num, shotsText } from '../../lib/format'
-import { averageAccuracy } from '../../model/averages'
 import { centreDigit } from '../../model/preprocess'
+import { accuracy } from '../../model/results'
 import { useSamples, type Dataset, type Sample } from '../../model/samples'
 import { useClassifiers } from '../../model/useClassifiers'
 import { mulberry32 } from '../../quantum/rng'
@@ -127,7 +127,7 @@ export function ClassifyPage() {
                           <h3>
                             <SeriesName kind={kind}>{name}</SeriesName>
                           </h3>
-                          <p className={styles.muted}>{num(100 * averageAccuracy(asked.dataset, frontend), 1)}% right on average</p>
+                          <p className={styles.muted}>{num(accuracy(asked.dataset, 'cnn', frontend).mean, 1)}% right on average</p>
                         </div>
                         <p className={styles.guess}>
                           {names[top[0]]}

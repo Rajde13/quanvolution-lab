@@ -41,6 +41,7 @@ test.each([
   ['/circuit', 'Inside one filter', 'Inside one filter'],
   ['/playground', 'Playground', 'Playground'],
   ['/classify', 'Classify', 'Classify'],
+  ['/results', 'Results', 'Results'],
   ['/no-such-page', 'Quanvolution Lab', 'Home'],
 ])('%s shows its page and marks it in the menu', async (path, heading, link) => {
   open(path)

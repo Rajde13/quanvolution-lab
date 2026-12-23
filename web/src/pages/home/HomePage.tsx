@@ -3,9 +3,11 @@ import { Link } from 'react-router'
 import { ChartFrame } from '../../components/ChartFrame'
 import { CircuitDiagram } from '../../components/CircuitDiagram'
 import { FeatureMap } from '../../components/FeatureMap'
+import { IntervalPlot } from '../../components/IntervalPlot'
 import { SeriesName } from '../../components/SeriesName'
 import { FILTERS } from '../../lib/format'
 import { cosFeatures, randomCosParams, rawFeatures } from '../../model/classical'
+import { FRONTENDS, accuracy } from '../../model/results'
 import { useSamples } from '../../model/samples'
 import { quanvolve } from '../../quantum/sim'
 import { circuitSpecs } from '../../quantum/spec'
@@ -31,6 +33,33 @@ export function HomePage() {
   return (
     <>
       <Intro samples={samples} failed={failed} />
+      <section className={styles.entry}>
+        <div className={styles.text}>
+          <h2>
+            <Link to="/results">The quantum filters did not win</Link>
+          </h2>
+          <p>
+            The same small network was trained five times behind each filter. It did best on the raw pixels, with no
+            filter at all, for clothes and for digits. The random quantum filter did no better than a random classical
+            one.
+          </p>
+          <p>
+            The results show how large the gaps are and how sure they are. You can also{' '}
+            <Link to="/classify">put a drawing of your own to the five models</Link>.
+          </p>
+        </div>
+        <ChartFrame caption="Pictures of clothes named correctly, out of 10,000 the network had never seen. Averages over five runs, with 95% intervals.">
+          <IntervalPlot
+            unit="percent"
+            rows={FRONTENDS.map((f) => ({
+              id: f,
+              label: <SeriesName kind={FILTERS[f].kind}>{FILTERS[f].name}</SeriesName>,
+              kind: FILTERS[f].kind,
+              ...accuracy('fashion', 'cnn', f),
+            }))}
+          />
+        </ChartFrame>
+      </section>
       <section className={styles.entry}>
         <div className={styles.text}>
           <h2>

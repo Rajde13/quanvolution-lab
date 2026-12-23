@@ -12,11 +12,13 @@ resumes where it stopped. ``OUT`` defaults to ``$QUANVLAB_DATA/runs`` (``runs-qu
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import subprocess
 import sys
 import time
+from collections import defaultdict
 from pathlib import Path
 
 from .data import data_root
@@ -146,6 +148,10 @@ E1_PAIRS = [
     ("q_trainable", "c_learned"),
     ("q_random", "c_learned"),
 ]
+E3_PAIRS = [("q_trainable", "q_random"), ("q_trainable", "c_learned")]
+E5_PAIRS = [(f, "raw") for f in ("c_random", "c_learned", "q_random", "q_trainable")] + [
+    ("q_random", "c_random")
+]
 
 
 def _by_seed(runs, **match) -> dict[int, float]:
@@ -176,6 +182,10 @@ def aggregate_e1(runs: list[dict]) -> dict:
     return {"rows": rows, "comparisons": comparisons, "params": cost, "feature_seconds": feat}
 
 
+def _mean_by_seed(runs: list[dict[int, float]]) -> dict[int, float]:
+    return {s: sum(r[s] for r in runs) / len(runs) for s in runs[0]}
+
+
 def aggregate_e2(runs: list[dict]) -> dict:
     def key(r):
         c = r["config"]
@@ -185,7 +195,26 @@ def aggregate_e2(runs: list[dict]) -> dict:
     ent = summarize(runs, key, metric="mean_entangling_capability")
     for row, e in zip(rows, ent, strict=True):
         row["entangling_capability"] = e["mean"]
-    return {"rows": rows}
+    # does linking the qubits help? linked minus unlinked circuits, each averaged over the depths first;
+    # and unlinked circuits minus the classical random filters of the same width
+    by_design = defaultdict(list)
+    for r in rows:
+        dataset, frontend, _, n_filters, entangler = r["key"]
+        name = entangler if frontend == "q_random" else frontend
+        by_design[dataset, n_filters, name].append(r["by_seed"])
+    comparisons = [
+        {
+            "dataset": d,
+            "n_filters": nf,
+            "a": a,
+            "b": b,
+            **paired_diff(_mean_by_seed(by_design[d, nf, a]), _mean_by_seed(by_design[d, nf, b])),
+        }
+        for d, nf in sorted({(d, nf) for d, nf, _ in by_design})
+        for a, b in (("ring", "none"), ("all", "none"), ("none", "c_random"))
+        if (d, nf, a) in by_design and (d, nf, b) in by_design
+    ]
+    return {"rows": rows, "comparisons": comparisons}
 
 
 def aggregate_e3(runs: list[dict]) -> dict:
@@ -204,7 +233,18 @@ def aggregate_e3(runs: list[dict]) -> dict:
         for r in runs
         if r["config"]["frontend"] == "q_trainable"
     ]
-    return {"rows": rows, "curves": curves, "trained_specs": trained}
+    by_key = {tuple(r["key"]): r["by_seed"] for r in rows}
+    comparisons = [
+        {"dataset": d, "a": a, "b": b, **paired_diff(by_key[d, a], by_key[d, b])}
+        for d in sorted({d for d, _ in by_key})
+        for a, b in E3_PAIRS
+    ]
+    return {
+        "rows": rows,
+        "comparisons": comparisons,
+        "curves": curves,
+        "trained_specs": trained,
+    }
 
 
 def aggregate_e4(runs: list[dict]) -> dict:
@@ -231,11 +271,22 @@ def aggregate_e4(runs: list[dict]) -> dict:
 
 
 def aggregate_e5(runs: list[dict]) -> dict:
-    return {
-        "rows": summarize(
-            runs, lambda r: (r["config"]["dataset"], r["config"]["frontend"], r["n_train"])
-        )
-    }
+    rows = summarize(
+        runs, lambda r: (r["config"]["dataset"], r["config"]["frontend"], r["n_train"])
+    )
+    by_key = {tuple(r["key"]): r["by_seed"] for r in rows}
+    comparisons = [
+        {
+            "dataset": d,
+            "n_train": n,
+            "a": a,
+            "b": b,
+            **paired_diff(by_key[d, a, n], by_key[d, b, n]),
+        }
+        for d, n in sorted({(d, n) for d, _, n in by_key})
+        for a, b in E5_PAIRS
+    ]
+    return {"rows": rows, "comparisons": comparisons}
 
 
 def aggregate_tune(out: Path) -> dict:
@@ -256,6 +307,41 @@ AGGREGATORS = {
 }
 
 
+# what each part of a row's key is called in results/summary.csv
+KEY_NAMES = {
+    "e1": ("dataset", "head", "frontend"),
+    "e2": ("dataset", "frontend", "depth", "n_filters", "entangler"),
+    "e3": ("dataset", "frontend"),
+    "e4": ("train_noise", "test_noise"),
+    "e5": ("dataset", "frontend", "n_train"),
+}
+
+
+def summary_rows(name: str, rows: list[dict]) -> list[dict]:
+    """The rows of one experiment as flat records for the table of all results."""
+    return [
+        {
+            "experiment": name,
+            **dict(zip(KEY_NAMES[name], r["key"], strict=True)),
+            "test_acc": round(r["mean"], 5),
+            "ci_low": round(r["lo"], 5),
+            "ci_high": round(r["hi"], 5),
+            "runs": r["n"],
+        }
+        for r in rows
+    ]
+
+
+def write_summary(path: Path, records: list[dict]) -> None:
+    columns = ["experiment", *dict.fromkeys(k for names in KEY_NAMES.values() for k in names)]
+    with path.open("w", newline="", encoding="utf-8") as f:
+        out = csv.DictWriter(
+            f, [*columns, "test_acc", "ci_low", "ci_high", "runs"], lineterminator="\n"
+        )
+        out.writeheader()
+        out.writerows(records)
+
+
 def _derived(r: dict) -> dict:
     caps = r.get("entangling_capability") or [0.0]
     return {
@@ -274,15 +360,19 @@ def cmd_aggregate(args) -> int:
     )
     results.mkdir(parents=True, exist_ok=True)
     (results / "tune.json").write_text(json.dumps(aggregate_tune(out), indent=1))
+    records = []
     for name, agg in AGGREGATORS.items():
         runs = [_derived(r) for r in load_runs(out, name)]
         if not runs:
             print(f"{name}: no runs yet")
             continue
+        summary = agg(runs)
+        records += summary_rows(name, summary["rows"])
         (results / f"{name}.json").write_text(
-            json.dumps({"n_runs": len(runs), **agg(runs)}, indent=1)
+            json.dumps({"n_runs": len(runs), **summary}, indent=1)
         )
         print(f"{name}: {len(runs)} runs -> {results / f'{name}.json'}")
+    write_summary(results / "summary.csv", records)
     return 0
 
 

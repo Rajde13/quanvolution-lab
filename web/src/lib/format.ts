@@ -1,3 +1,4 @@
+import type { Dataset } from '../model/samples'
 import type { Entangler } from '../quantum/spec'
 
 /** Fixed decimals with a real minus sign and no "-0.00". */
@@ -33,5 +34,10 @@ export const FILTERS = {
   q_random: { name: 'Quantum random filter', kind: 'quantum' },
   q_trainable: { name: 'Quantum learned filter', kind: 'quantum' },
 } as const
+
+export const DATASET_OPTIONS: { value: Dataset; label: string }[] = [
+  { value: 'mnist', label: 'Digits' },
+  { value: 'fashion', label: 'Clothes' },
+]
 
 export const layers = (depth: number) => (depth === 1 ? '1 layer' : `${depth} layers`)

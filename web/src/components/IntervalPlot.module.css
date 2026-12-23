@@ -1,0 +1,114 @@
+.plot {
+  --label: 208px;
+  --value: 104px;
+}
+
+.plot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plot li {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr) var(--value);
+  align-items: center;
+  column-gap: var(--space-6);
+  line-height: var(--leading-snug);
+}
+
+.label {
+  padding-block: var(--space-2);
+}
+
+.track {
+  position: relative;
+  align-self: stretch;
+  min-height: 48px;
+}
+
+.track i {
+  position: absolute;
+}
+
+.grid,
+.zero {
+  top: 0;
+  bottom: 0;
+  border-left: var(--border) solid var(--color-line);
+}
+
+.zero {
+  border-color: var(--color-ink);
+}
+
+.interval {
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--mark);
+}
+
+.mean {
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--mark);
+}
+
+.raw {
+  --mark: var(--color-raw);
+}
+
+.classical {
+  --mark: var(--color-classical);
+}
+
+.quantum {
+  --mark: var(--color-quantum);
+}
+
+.difference {
+  --mark: var(--color-ink);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.value small {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.axis {
+  position: relative;
+  height: 24px;
+  margin: var(--space-1) calc(var(--value) + var(--space-6)) 0 calc(var(--label) + var(--space-6));
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 640px) {
+  .plot li {
+    grid-template-columns: minmax(0, 1fr) var(--value);
+    column-gap: var(--space-4);
+  }
+
+  .label {
+    grid-column: 1 / -1;
+    padding-block: var(--space-2) 0;
+  }
+
+  .axis {
+    margin: var(--space-1) calc(var(--value) + var(--space-4)) 0 0;
+  }
+}
