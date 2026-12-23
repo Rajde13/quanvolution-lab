@@ -157,9 +157,10 @@ def _by_seed(runs, **match) -> dict[int, float]:
 
 
 def aggregate_e1(runs: list[dict]) -> dict:
-    rows = summarize(
-        runs, lambda r: (r["config"]["dataset"], r["config"]["head"], r["config"]["frontend"])
-    )
+    def key(r):
+        return (r["config"]["dataset"], r["config"]["head"], r["config"]["frontend"])
+
+    rows = summarize(runs, key)
     comparisons = []
     for d in sorted({r["config"]["dataset"] for r in runs}):
         for h in sorted({r["config"]["head"] for r in runs}):
@@ -170,8 +171,8 @@ def aggregate_e1(runs: list[dict]) -> dict:
                 )
                 if diff["n"]:
                     comparisons.append({"dataset": d, "head": h, "a": a, "b": b, **diff})
-    cost = summarize(runs, lambda r: (r["config"]["frontend"],), metric="trainable_params")
-    feat = summarize(runs, lambda r: (r["config"]["frontend"],), metric="feature_seconds")
+    cost = summarize(runs, key, metric="trainable_params")
+    feat = summarize(runs, key, metric="feature_seconds")
     return {"rows": rows, "comparisons": comparisons, "params": cost, "feature_seconds": feat}
 
 

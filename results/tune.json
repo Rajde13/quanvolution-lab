@@ -1,0 +1,144 @@
+{
+ "best": [
+  {
+   "dataset": "fashion",
+   "frontend": "c_learned",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "c_learned",
+   "head": "linear",
+   "lr": 0.001,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "c_random",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "c_random",
+   "head": "linear",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "q_random",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "q_random",
+   "head": "linear",
+   "lr": 0.01,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "q_trainable",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0001
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "q_trainable",
+   "head": "linear",
+   "lr": 0.001,
+   "weight_decay": 0.0001
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "raw",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "fashion",
+   "frontend": "raw",
+   "head": "linear",
+   "lr": 0.001,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "c_learned",
+   "head": "cnn",
+   "lr": 0.01,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "c_learned",
+   "head": "linear",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "c_random",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0001
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "c_random",
+   "head": "linear",
+   "lr": 0.001,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "q_random",
+   "head": "cnn",
+   "lr": 0.01,
+   "weight_decay": 0.0001
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "q_random",
+   "head": "linear",
+   "lr": 0.01,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "q_trainable",
+   "head": "cnn",
+   "lr": 0.01,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "q_trainable",
+   "head": "linear",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "raw",
+   "head": "cnn",
+   "lr": 0.003,
+   "weight_decay": 0.0
+  },
+  {
+   "dataset": "mnist",
+   "frontend": "raw",
+   "head": "linear",
+   "lr": 0.001,
+   "weight_decay": 0.0
+  }
+ ]
+}

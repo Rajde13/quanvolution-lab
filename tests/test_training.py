@@ -12,7 +12,7 @@ from quanvlab.frontends import FRONTENDS, CRandom, NoisyQuanvolution, build_fron
 from quanvlab.heads import HEADS, build_head
 from quanvlab.quanv import Quanvolution
 from quanvlab.runner import _write_atomic, load_tuned, main, shard_of
-from quanvlab.stats import mean_ci, paired_diff
+from quanvlab.stats import mean_ci, paired_diff, summarize
 from quanvlab.train import Noise, RunConfig, _features, run
 
 
@@ -178,6 +178,16 @@ def test_mean_ci_and_paired_diff():
     assert paired_diff(a, b)["significant"]  # constant gap: the paired test sees it clearly
     same = {s: v + (0.001 if s % 2 else -0.001) for s, v in a.items()}
     assert not paired_diff(a, same)["significant"]
+    json.dumps(paired_diff(a, b))  # plain Python values, so results can be saved
+
+
+def test_summarize_refuses_groups_that_mix_different_runs():
+    runs = [
+        {"config": {"seed": 0, "head": h}, "test_acc": acc} for h, acc in [("a", 0.5), ("b", 0.9)]
+    ]
+    assert [r["mean"] for r in summarize(runs, lambda r: (r["config"]["head"],))] == [0.5, 0.9]
+    with pytest.raises(ValueError, match="same seed"):
+        summarize(runs, lambda r: ("all",))
 
 
 def test_shot_noise_is_independent_across_images():

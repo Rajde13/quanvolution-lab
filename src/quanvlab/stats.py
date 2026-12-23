@@ -22,7 +22,7 @@ def mean_ci(values: Sequence[float], conf: float = 0.95) -> dict:
     if n == 1:
         return {"mean": mean, "lo": mean, "hi": mean, "std": 0.0, "n": 1}
     std = math.sqrt(sum((v - mean) ** 2 for v in values) / (n - 1))
-    half = sps.t.ppf((1 + conf) / 2, n - 1) * std / math.sqrt(n)
+    half = float(sps.t.ppf((1 + conf) / 2, n - 1)) * std / math.sqrt(n)  # not a NumPy number: JSON
     return {"mean": mean, "lo": mean - half, "hi": mean + half, "std": std, "n": n}
 
 
@@ -45,9 +45,14 @@ def group_runs(runs: Iterable[dict], key: Callable[[dict], tuple]) -> dict[tuple
 def summarize(
     runs: Iterable[dict], key: Callable[[dict], tuple], metric: str = "test_acc"
 ) -> list[dict]:
-    """One row per group: the group key, the CI of ``metric`` across seeds, and the per-seed values."""
+    """One row per group: the group key, the CI of ``metric`` across seeds, and the per-seed values.
+
+    A group holds one run per seed; more means ``key`` leaves out something the runs differ in.
+    """
     rows = []
     for k, rs in sorted(group_runs(runs, key).items(), key=lambda kv: str(kv[0])):
         by_seed = {r["config"]["seed"]: r[metric] for r in rs}
+        if len(by_seed) < len(rs):
+            raise ValueError(f"group {k} has several runs with the same seed")
         rows.append({"key": list(k), **mean_ci(list(by_seed.values())), "by_seed": by_seed})
     return rows
